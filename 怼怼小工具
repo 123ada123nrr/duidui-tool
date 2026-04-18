@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>帮我怼怼 & 怼怼我</title>
+    <!-- 引入手绘风格字体 -->
+    <link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #FF6B6B; /* 珊瑚红 */
+            --secondary-color: #4ECDC4; /* 蒂芙尼蓝 */
+            --bg-color: #FFFDF7; /* 暖白纸色 */
+            --card-bg: #FFFFFF;
+            --text-color: #2D3436;
+            --border-style: 3px solid #2D3436;
+            --shadow-style: 6px 6px 0px #2D3436;
+        }
+
+        body {
+            font-family: 'Patrick Hand', 'Comic Sans MS', cursive, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        h1 {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 0px #2D3436;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            margin-bottom: 40px;
+            opacity: 0.8;
+        }
+
+        /* 通用卡片样式 */
+        .card {
+            background: var(--card-bg);
+            border: var(--border-style);
+            border-radius: 25px;
+            box-shadow: var(--shadow-style);
+            padding: 25px;
+            width: 100%;
+            max-width: 600px;
+            margin-bottom: 40px;
+            position: relative;
+        }
+
+        .card-title {
+            font-size: 2rem;
+            margin-top: 0;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            border-bottom: var(--border-style);
+            padding-bottom: 10px;
+        }
+
+        .card-title span {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 15px;
+            color: white;
+            margin-right: 10px;
+            transform: rotate(-3deg);
+        }
+
+        .title-red span { background-color: var(--primary-color); }
+        .title-blue span { background-color: var(--secondary-color); }
+
+        textarea {
+            width: 100%;
+            height: 100px;
+            border: var(--border-style);
+            border-radius: 15px;
+            padding: 15px;
+            font-family: inherit;
+            font-size: 1.2rem;
+            resize: none;
+            box-sizing: border-box;
+            background-color: #FAFAFA;
+            margin-bottom: 15px;
+        }
+
+        textarea:focus {
+            outline: none;
+            background-color: #FFF;
+            box-shadow: 2px 2px 0px #2D3436;
+        }
+
+        button {
+            background-color: var(--text-color);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            padding: 10px 25px;
+            font-family: inherit;
+            font-size: 1.2rem;
+            cursor: pointer;
+            float: right;
+            transition: transform 0.1s;
+            box-shadow: 3px 3px 0px rgba(0,0,0,0.2);
+        }
+
+        button:active {
+            transform: translate(2px, 2px);
+            box-shadow: 1px 1px 0px rgba(0,0,0,0.2);
+        }
+
+        /* 结果列表 */
+        .result-list {
+            margin-top: 30px;
+            display: none; /* 默认隐藏 */
+        }
+
+        .result-item {
+            background-color: #FFF9C4; /* 黄色便签纸感 */
+            border: 2px solid #2D3436;
+            border-radius: 15px;
+            padding: 15px;
+            margin-bottom: 15px;
+            position: relative;
+            font-size: 1.1rem;
+            line-height: 1.5;
+            animation: popIn 0.3s ease-out forwards;
+            opacity: 0;
+            transform: scale(0.9);
+        }
+
+        .result-item:nth-child(odd) {
+            background-color: #E0F7FA; /* 浅蓝色 */
+            transform: rotate(1deg);
+        }
+
+        .result-item:nth-child(even) {
+            background-color: #FFF9C4; /* 浅黄色 */
+            transform: rotate(-1deg);
+        }
+
+        .copy-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: white;
+            color: #2D3436;
+            font-size: 0.9rem;
+            padding: 5px 10px;
+            border-radius: 10px;
+            border: 1px solid #2D3436;
+            float: none;
+            box-shadow: none;
+        }
+
+        .copy-btn:hover {
+            background-color: #2D3436;
+            color: white;
+        }
+
+        @keyframes popIn {
+            to {
+                opacity: 1;
+                transform: scale(1) rotate(0deg);
+            }
+        }
+
+        /* 装饰涂鸦 */
+        .doodle {
+            position: absolute;
+            font-size: 2rem;
+            pointer-events: none;
+        }
+        .d1 { top: -20px; right: 20px; transform: rotate(20deg); }
+        .d2 { bottom: 10px; left: -20px; transform: rotate(-10deg); }
+
+    </style>
+</head>
+<body>
+
+    <h1>互怼小工具</h1>
+    <div class="subtitle">自媒体运营专用 · 治愈你的精神内耗</div>
+
+    <!-- 模块 1：帮我怼怼 -->
+    <div class="card title-red">
+        <div class="doodle doodle-star">⭐</div>
+        <div class="card-title"><span>帮我怼怼</span>输入别人的话，生成回击</div>
+
+        <textarea id="input-roast" placeholder="比如：你怎么这么胖了还吃？"></textarea>
+        <button onclick="generateRoast()">生成回怼</button>
+        <div style="clear:both;"></div>
+
+        <div id="roast-results" class="result-list"></div>
+    </div>
+
+    <!-- 模块 2：怼怼我 -->
+    <div class="card title-blue">
+        <div class="doodle doodle-bolt">⚡</div>
+        <div class="card-title"><span>怼怼我</span>输入你的观点，模拟杠精</div>
+
+        <textarea id="input-attack" placeholder="比如：我觉得早起真的很重要。"></textarea>
+        <button onclick="generateAttack()">模拟杠精</button>
+        <div style="clear:both;"></div>
+
+        <div id="attack-results" class="result-list"></div>
+    </div>
+
+    <script>
+        // 模拟数据源 - 这里使用简单的模板填充，实际开发中可以对接AI API
+        const roastTemplates = [
+            "哟，您的嘴是租来的吗？这么急着还？",
+            "我胖是暂时的，你丑可是永久的哦。",
+            "虽然你说话难听，但我看你长得挺好玩的，就不计较了。",
+            "你的戏可以像你的钱一样少吗？",
+            "别用你那还没进化的大脑思考人类的问题。",
+            "你要是鲜花，以后牛都不敢拉屎了。",
+            "上帝把智慧洒满人间，唯独给你撑了把伞。",
+            "我看你不仅长得随心所欲，想得也挺美。"
+        ];
+
+        const attackTemplates = [
+            "就这？这就是你的观点？笑死人了。",
+            "不会吧不会吧，2026年还有人信这个？",
+            "你是不是收了钱才这么说的？",
+            "抛开事实不谈，难道你就没有一点错吗？",
+            "这也能叫观点？建议重修小学语文。",
+            "只有我一个人觉得他在装吗？",
+            "太片面了，根本没看懂本质。",
+            "你是哪个大学毕业的？这也太无知了。"
+        ];
+
+        function showResults(containerId, templates) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = ''; // 清空旧结果
+            container.style.display = 'block';
+
+            // 随机打乱数组并取前5个
+            const shuffled = templates.sort(() => 0.5 - Math.random());
+            const selected = shuffled.slice(0, 5);
+
+            selected.forEach((text, index) => {
+                const item = document.createElement('div');
+                item.className = 'result-item';
+                item.style.animationDelay = `${index * 0.1}s`;
+
+                const btn = document.createElement('button');
+                btn.className = 'copy-btn';
+                btn.innerText = '复制';
+                btn.onclick = () => {
+                    navigator.clipboard.writeText(text);
+                    btn.innerText = '已复制';
+                    setTimeout(() => btn.innerText = '复制', 2000);
+                };
+
+                item.innerText = text;
+                item.appendChild(btn);
+                container.appendChild(item);
+            });
+        }
+
+        function generateRoast() {
+            const input = document.getElementById('input-roast').value;
+            if(!input.trim()) {
+                alert("先告诉我别人说了啥呀！");
+                return;
+            }
+            // 这里可以加入更复杂的逻辑，比如把用户的输入插入到模板中
+            // 为了演示，我们直接展示预设的强力回怼
+            showResults('roast-results', roastTemplates);
+        }
+
+        function generateAttack() {
+            const input = document.getElementById('input-attack').value;
+            if(!input.trim()) {
+                alert("先输入你的观点，让我来杠！");
+                return;
+            }
+            showResults('attack-results', attackTemplates);
+        }
+    </script>
+</body>
+</html>
